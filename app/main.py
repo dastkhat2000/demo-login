@@ -1,5 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from app.schemas import UserRegister
+from app.db.engine import get_db
+from sqlalchemy.ext.asyncio import AsyncSession
 app = FastAPI(
     title="Streaming Platform API",
     description="Backend API for our multi-destination streaming platform",
