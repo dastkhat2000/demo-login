@@ -1,7 +1,15 @@
+import os
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from typing import AsyncGenerator
 
-DATABASE_URL = "sqlite+aiosqlite:///./data/streaming.db"
+DB_USER = os.getenv("DB_USER", "streaming_user")
+DB_PASSWORD = os.getenv("DB_PASSWORD", "")
+DB_HOST = os.getenv("DB_HOST", "db")
+DB_NAME = os.getenv("DB_NAME", "streaming_db")
+
+DATABASE_URL = (
+    f"mysql+asyncmy://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:3306/{DB_NAME}"
+)
 
 engine = create_async_engine(
     DATABASE_URL,

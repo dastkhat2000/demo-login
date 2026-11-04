@@ -1,5 +1,5 @@
 from fastapi import FastAPI, Depends
-from app.schemas import UserRegister
+from app.schemas.user import UserRegister
 from app.db.engine import get_db
 from sqlalchemy.ext.asyncio import AsyncSession
 app = FastAPI(
