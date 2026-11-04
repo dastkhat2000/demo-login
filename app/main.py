@@ -1,3 +1,4 @@
+import uvicorn
 from fastapi import FastAPI, Depends
 from app.schemas.user import UserRegister
 from app.db.engine import get_db
@@ -23,12 +24,13 @@ def health_check():
 @app.post("/register")
 def register_user(user: UserRegister):
     return {
-        "message": "user registeration data recieved successfully",
+        "message": "user registration data received successfully",
         "full_name": user.full_name,
         "email": user.email,
     }
 
-
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8000)
 
 
 
