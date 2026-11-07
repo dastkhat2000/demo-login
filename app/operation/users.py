@@ -1,6 +1,8 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 from app.models.user import User
-from app.core.security import password_hash, hash_password
+from app.core.security import hash_password
+from fastapi import HTTPException
 
 
 async def create_user(db: AsyncSession, user_data: dict):
@@ -8,7 +10,26 @@ async def create_user(db: AsyncSession, user_data: dict):
     full_name = user_data.get("full_name")
     email = user_data.get("email")
     password = user_data.get("password")
+
+    if not full_name or not email or not password:
+        raise HTTPException(status_code=400, detail="Full name, email and password are required")
+
     hashed_password = hash_password(password)
+
+
+    query = select(User).where(User.email==email)
+    result = await db.execute(query)
+    existing_user = result.scalar_one_or_none()
+
+    if not existing_user:
+        user = User(
+            full_name = full_name,
+            email = email,
+            hashed_password= hashed_password
+
+        )
+    else:
+        raise HTTPException(status_code=409, detail="User already exists")
 
 
 
