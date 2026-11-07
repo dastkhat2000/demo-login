@@ -14,6 +14,11 @@ async def create_user(db: AsyncSession, user_data: dict):
     if not full_name or not email or not password:
         raise HTTPException(status_code=400, detail="Full name, email and password are required")
 
+    if not isinstance(password, str):
+        raise HTTPException(
+            status_code=400,
+            detail="Password must be a string"
+        )
     hashed_password = hash_password(password)
 
 
@@ -30,6 +35,17 @@ async def create_user(db: AsyncSession, user_data: dict):
         )
     else:
         raise HTTPException(status_code=409, detail="User already exists")
+
+    db.add(user)
+
+    try:
+        await db.commit()
+        await db.refresh(user)
+    except Exception:
+        await db.rollback()
+        raise
+
+    return user
 
 
 
