@@ -3,7 +3,7 @@ from sqlalchemy import select
 from app.models.user import User
 from app.core.security import hash_password
 from fastapi import HTTPException
-
+from app.core.security import password_hash, verify_password
 
 async def create_user(db: AsyncSession, user_data: dict):
 

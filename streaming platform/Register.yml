@@ -5,7 +5,15 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8000/auth/register
+  url: http://127.0.0.1:8000/users/register
+  body:
+    type: json
+    data: |-
+      {
+        "full_name": "Test User",
+        "email": "test@example.com",
+        "password": "Test123456"
+      }
   auth: inherit
 
 settings:
