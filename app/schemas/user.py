@@ -1,7 +1,6 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from pydantic import BaseModel, EmailStr,Field
 class UserRegister(BaseModel):
     full_name: str = Field( min_length=2,max_length=100)
     email: EmailStr
