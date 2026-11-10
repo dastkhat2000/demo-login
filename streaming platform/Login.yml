@@ -6,6 +6,13 @@ info:
 http:
   method: POST
   url: http://127.0.0.1:8000/users/login
+  body:
+    type: json
+    data: |-
+      {
+        "email": "test@example.com",
+        "password": "Test123456"
+      }
   auth: inherit
 
 settings:

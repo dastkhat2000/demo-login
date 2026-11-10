@@ -3,8 +3,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.engine import get_db
 from app.schemas.user import UserRegister, UserResponse, UserLogin
+from app.schemas.token import Token
 from app.operation.users import create_user
 from app.services.auth_service import authenticate_user
+from app.core.jwt import create_access_token
 
 
 router = APIRouter(
@@ -40,13 +42,21 @@ async def register_user(
     return await create_user(db, user.model_dump())
 
 
-@router.post("/login", response_model=UserResponse)
+@router.post("/login", response_model=Token)
 async def login_user(
         user: UserLogin,
         db: AsyncSession = Depends(get_db),
 ):
     authenticated_user = await authenticate_user(db, user.email, user.password)
-    return authenticated_user
+
+    access_token = create_access_token(
+        data={"sub": str(authenticated_user.id)}
+    )
+
+    return {
+        "access_token": access_token,
+        "token_type": "bearer"
+    }
 
 
 

@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.models.user import User
-from app.core.security import hash_password
+from app.core.security import hash_password, password_hash, verify_password
 from fastapi import HTTPException
 from app.core.security import password_hash, verify_password
 
