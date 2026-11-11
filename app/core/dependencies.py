@@ -1,13 +1,13 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from app.core.jwt import decode_token
+from app.core.jwt import verify_token
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="users/login")
 
 async def get_token(
     token: str = Depends(oauth2_scheme)
 ):
-    payload = decode_token(token)
+    payload = verify_token(token)
 
     if payload is None:
         raise HTTPException(

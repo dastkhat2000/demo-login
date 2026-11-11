@@ -1,8 +1,6 @@
 import os
-import jwt
 from jose import jwt, JWTError
-from datetime import datetime, timedelta, timezone
-
+from datetime import datetime, timedelta
 
 from dotenv import load_dotenv
 
@@ -27,7 +25,7 @@ def create_access_token(data: dict):
     )
     return encoded_jwt
 
-def decode_token(token: str):
+def verify_token(token: str):
     try:
         payload = jwt.decode(
             token,
@@ -36,7 +34,7 @@ def decode_token(token: str):
         )
         return payload
 
-        except JWTError:
+    except JWTError:
         return None
 
 
