@@ -1,7 +1,7 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from app.core.jwt import verify_token
-from app.models import user
+from app.models import User
 from app.db.engine import get_db
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
