@@ -7,8 +7,7 @@ from app.schemas.token import Token
 from app.operation.users import create_user
 from app.services.auth_service import authenticate_user
 from app.core.jwt import create_access_token
-from app.core.dependencies import get_token
-
+from app.core.dependencies import get_token, get_current_user
 
 router = APIRouter(
     prefix="/users",
@@ -61,9 +60,7 @@ async def login_user(
 
 @router.get("/me")
 async def get_me(
-    user_id: str = Depends(get_token)
+    user_id: str = Depends(get_current_user())
 ):
-    return {
-        "user_id": user_id
-    }
+    return get_current_user(user_id)
 

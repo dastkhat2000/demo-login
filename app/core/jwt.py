@@ -1,8 +1,12 @@
 import os
+
+from fastapi import Depends
 from jose import jwt, JWTError
 from datetime import datetime, timedelta
 
 from dotenv import load_dotenv
+
+
 
 load_dotenv()
 
@@ -36,5 +40,6 @@ def verify_token(token: str):
 
     except JWTError:
         return None
+
 
 
