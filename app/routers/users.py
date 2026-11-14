@@ -76,3 +76,8 @@ async def get_me(
     current_user: User = Depends(get_current_user)
 ):
     return current_user
+    if current_user.id != 1:
+        raise HTTPException(status_code=403, detail="Not Allowed")
+
+
+@router.p

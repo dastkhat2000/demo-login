@@ -48,4 +48,18 @@ async def create_user(db: AsyncSession, user_data: dict):
     return user
 
 
+async def update_user(
+        db: AsyncSession,
+        user: User,
+        user_data: dict
+):
+    for field, value in user_data.items():
+        setattr(user, field, value)
+
+    await db.commit()
+    await db.refresh(user)
+    return user
+
+
+
 
