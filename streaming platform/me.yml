@@ -8,7 +8,7 @@ http:
   url: http://localhost:8000/users/me
   body:
     type: json
-    data: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0IiwiZXhwIjoxNzk0NDgwNTQ4fQ.XVlwxCUeG02XQhzbiJXAx-heajDE4oaBFl4WVnGx1lk
+    data: ""
   auth: inherit
 
 settings:

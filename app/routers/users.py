@@ -3,12 +3,12 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.engine import get_db
-from app.schemas.user import UserRegister, UserResponse, UserLogin
+from app.schemas.user import UserRegister, UserResponse, UserUpdate
 from app.schemas.token import Token
-from app.operation.users import create_user
+from app.operation.users import create_user, update_user
 from app.services.auth_service import authenticate_user
 from app.core.jwt import create_access_token
-from app.core.dependencies import get_token, get_current_user
+from app.core.dependencies import get_current_user
 from app.models import User
 
 
@@ -76,8 +76,17 @@ async def get_me(
     current_user: User = Depends(get_current_user)
 ):
     return current_user
-    if current_user.id != 1:
-        raise HTTPException(status_code=403, detail="Not Allowed")
 
 
-@router.p
+
+@router.patch("/me", response_model=UserResponse)
+async def update_me(
+        user_data : UserUpdate,
+        db: AsyncSession = Depends(get_db),
+        current_user: User = Depends(get_current_user)
+):
+    return await update_user(
+        db,
+        current_user,
+        user_data.model_dump(exclude_unset=True),
+    )

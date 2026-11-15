@@ -5,6 +5,8 @@ from app.core.security import hash_password, password_hash, verify_password
 from fastapi import HTTPException
 from app.core.security import password_hash, verify_password
 
+
+
 async def create_user(db: AsyncSession, user_data: dict):
 
     full_name = user_data.get("full_name")
@@ -48,17 +50,54 @@ async def create_user(db: AsyncSession, user_data: dict):
     return user
 
 
+
+
 async def update_user(
-        db: AsyncSession,
-        user: User,
-        user_data: dict
+    db: AsyncSession,
+    user: User,
+    user_data: dict
 ):
+    allowed_fields = {"full_name", "email"}
+
+    for field, value in user_data.items():
+        if field not in allowed_fields:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Updating {field} is not allowed"
+            )
+
+        if value is None:
+            raise HTTPException(
+                status_code=400,
+                detail=f"{field} cannot be empty"
+            )
+
+    new_email = user_data.get("email")
+
+    if new_email and new_email != user.email:
+        result = await db.execute(
+            select(User).where(User.email == new_email)
+        )
+        existing_user = result.scalar_one_or_none()
+
+        if existing_user:
+            raise HTTPException(
+                status_code=409,
+                detail="Email already exists"
+            )
+
     for field, value in user_data.items():
         setattr(user, field, value)
 
-    await db.commit()
-    await db.refresh(user)
+    try:
+        await db.commit()
+        await db.refresh(user)
+    except Exception:
+        await db.rollback()
+        raise
+
     return user
+
 
 
 
