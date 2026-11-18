@@ -1,9 +1,9 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.models.user import User
-from app.core.security import hash_password, password_hash, verify_password
+from app.core.security import hash_password
 from fastapi import HTTPException
-from app.core.security import password_hash, verify_password
+
 
 
 
@@ -66,7 +66,9 @@ async def update_user(
                 detail=f"Updating {field} is not allowed"
             )
 
-        if value is None:
+        if value is None or (
+                isinstance(value, str) and not value.strip()
+        ):
             raise HTTPException(
                 status_code=400,
                 detail=f"{field} cannot be empty"
