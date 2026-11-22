@@ -40,7 +40,7 @@ class UserUpdate(BaseModel):
     last_name: str | None = Field(default=None, min_length=2, max_length=50)
     email: EmailStr | None = None
 
-    @field_validator("first_name", "last_name")
+    @field_validator("first_name", "last_name", mode="before")
     @classmethod
     def trim_names(cls, value: str | None) -> str | None:
         if isinstance(value, str):
