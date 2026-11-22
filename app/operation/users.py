@@ -4,6 +4,7 @@ from fastapi import HTTPException
 
 from app.models.user import User
 from app.core.security import hash_password
+from sqlalchemy.exc import IntegrityError
 
 
 
@@ -20,12 +21,15 @@ async def create_user(db: AsyncSession, user_data: dict):
             detail="Password is required"
         )
 
-    hashed_password = hash_password(password)
 
     result = await db.execute(
         select(User).where(User.email == email)
     )
     existing_user = result.scalar_one_or_none()
+
+
+    hashed_password = hash_password(password)
+
 
     if existing_user:
         raise HTTPException(
@@ -45,6 +49,13 @@ async def create_user(db: AsyncSession, user_data: dict):
     try:
         await db.commit()
         await db.refresh(user)
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="User already exists"
+        )
+
     except Exception:
         await db.rollback()
         raise

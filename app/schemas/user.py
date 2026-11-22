@@ -11,10 +11,12 @@ class UserRegister(BaseModel):
 
     password: str = Field(min_length=8,max_length=72)
 
-    @field_validator("first_name", "last_name")
+    @field_validator("first_name", "last_name", mode="before")
     @classmethod
     def trim_names(cls, value: str) -> str:
-        return value.strip()
+        if isinstance(value, str):
+            return value.strip()
+        return value
 
 class UserResponse(BaseModel):
     id: int
