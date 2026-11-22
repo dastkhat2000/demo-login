@@ -2,18 +2,13 @@ import uvicorn
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
 from app.db.engine import engine
-from app.db.base import Base
 
 
 from app.routers.users import router as users_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-
     yield
-
     await engine.dispose()
 
 app = FastAPI(
