@@ -1,18 +1,25 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator, field_validator
 
 
 
 class UserRegister(BaseModel):
-    full_name: str = Field( min_length=2,max_length=100)
+    first_name: str = Field( min_length=2,max_length=50)
+    last_name: str = Field(min_length=2,max_length=50)
     email: EmailStr
 
 
     password: str = Field(min_length=8,max_length=72)
 
+    @field_validator("first_name", "last_name")
+    @classmethod
+    def trim_names(cls, value: str) -> str:
+        return value.strip()
+
 class UserResponse(BaseModel):
     id: int
-    full_name: str
+    first_name: str
+    last_name: str
     email: EmailStr
     created_at: datetime
 
@@ -28,13 +35,17 @@ class UserLogin(BaseModel):
 
 class UserUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    full_name: str | None = Field(
-        default=None,
-        min_length=2,
-        max_length=100
-    )
 
+    first_name: str | None = Field(default=None, min_length=2, max_length=50)
+    last_name: str | None = Field(default=None, min_length=2, max_length=50)
     email: EmailStr | None = None
+
+    @field_validator("first_name", "last_name")
+    @classmethod
+    def trim_names(cls, value: str | None) -> str | None:
+        if isinstance(value, str):
+            return value.strip()
+        return value
 
     @model_validator(mode="after")
     def validate_update(self):
@@ -46,8 +57,5 @@ class UserUpdate(BaseModel):
 
             if value is None:
                 raise ValueError(f"{field} cannot be null")
-
-            if isinstance(value, str) and not value.strip():
-                raise ValueError(f"{field} cannot be empty")
 
         return self

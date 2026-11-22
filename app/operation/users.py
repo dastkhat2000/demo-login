@@ -1,42 +1,44 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from fastapi import HTTPException
+
 from app.models.user import User
 from app.core.security import hash_password
-from fastapi import HTTPException
 
 
 
 
 async def create_user(db: AsyncSession, user_data: dict):
-
-    full_name = user_data.get("full_name")
+    first_name = user_data.get("first_name")
+    last_name = user_data.get("last_name")
     email = user_data.get("email")
     password = user_data.get("password")
-
-    if not full_name or not email or not password:
-        raise HTTPException(status_code=400, detail="Full name, email and password are required")
 
     if not isinstance(password, str):
         raise HTTPException(
             status_code=400,
-            detail="Password must be a string"
+            detail="Password is required"
         )
+
     hashed_password = hash_password(password)
 
-
-    query = select(User).where(User.email==email)
-    result = await db.execute(query)
+    result = await db.execute(
+        select(User).where(User.email == email)
+    )
     existing_user = result.scalar_one_or_none()
 
-    if not existing_user:
-        user = User(
-            full_name = full_name,
-            email = email,
-            hashed_password= hashed_password
-
+    if existing_user:
+        raise HTTPException(
+            status_code=409,
+            detail="User already exists"
         )
-    else:
-        raise HTTPException(status_code=409, detail="User already exists")
+
+    user = User(
+        first_name=first_name,
+        last_name=last_name,
+        email=email,
+        hashed_password=hashed_password
+    )
 
     db.add(user)
 
@@ -57,7 +59,7 @@ async def update_user(
     user: User,
     user_data: dict
 ):
-    allowed_fields = {"full_name", "email"}
+    allowed_fields = {"first_name", "last_name", "email"}
 
     for field, value in user_data.items():
         if field not in allowed_fields:
