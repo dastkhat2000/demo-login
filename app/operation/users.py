@@ -1,12 +1,10 @@
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
 from fastapi import HTTPException
-
-from app.models.user import User
-from app.core.security import hash_password
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
-
+from app.core.security import hash_password
+from app.models.user import User
 
 
 async def create_user(db: AsyncSession, user_data: dict):
@@ -15,35 +13,22 @@ async def create_user(db: AsyncSession, user_data: dict):
     email = user_data.get("email")
     password = user_data.get("password")
 
-    if not isinstance(password, str):
+    if not isinstance(password, str) or not password.strip():
         raise HTTPException(
             status_code=400,
-            detail="Password is required"
+            detail="A non-empty password is required",
         )
 
-
-    result = await db.execute(
-        select(User).where(User.email == email)
-    )
-    existing_user = result.scalar_one_or_none()
-
-
-    hashed_password = hash_password(password)
-
-
-    if existing_user:
-        raise HTTPException(
-            status_code=409,
-            detail="User already exists"
-        )
+    result = await db.execute(select(User).where(User.email == email))
+    if result.scalar_one_or_none():
+        raise HTTPException(status_code=409, detail="User already exists")
 
     user = User(
         first_name=first_name,
         last_name=last_name,
         email=email,
-        hashed_password=hashed_password
+        hashed_password=hash_password(password),
     )
-
     db.add(user)
 
     try:
@@ -51,11 +36,7 @@ async def create_user(db: AsyncSession, user_data: dict):
         await db.refresh(user)
     except IntegrityError:
         await db.rollback()
-        raise HTTPException(
-            status_code=409,
-            detail="User already exists"
-        )
-
+        raise HTTPException(status_code=409, detail="User already exists")
     except Exception:
         await db.rollback()
         raise
@@ -63,12 +44,10 @@ async def create_user(db: AsyncSession, user_data: dict):
     return user
 
 
-
-
 async def update_user(
     db: AsyncSession,
     user: User,
-    user_data: dict
+    user_data: dict,
 ):
     allowed_fields = {"first_name", "last_name", "email"}
 
@@ -76,30 +55,23 @@ async def update_user(
         if field not in allowed_fields:
             raise HTTPException(
                 status_code=400,
-                detail=f"Updating {field} is not allowed"
+                detail=f"Updating {field} is not allowed",
             )
-
         if value is None or (
-                isinstance(value, str) and not value.strip()
+            isinstance(value, str) and not value.strip()
         ):
             raise HTTPException(
                 status_code=400,
-                detail=f"{field} cannot be empty"
+                detail=f"{field} cannot be empty",
             )
 
     new_email = user_data.get("email")
-
     if new_email and new_email != user.email:
         result = await db.execute(
             select(User).where(User.email == new_email)
         )
-        existing_user = result.scalar_one_or_none()
-
-        if existing_user:
-            raise HTTPException(
-                status_code=409,
-                detail="Email already exists"
-            )
+        if result.scalar_one_or_none():
+            raise HTTPException(status_code=409, detail="Email already exists")
 
     for field, value in user_data.items():
         setattr(user, field, value)
@@ -107,13 +79,11 @@ async def update_user(
     try:
         await db.commit()
         await db.refresh(user)
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(status_code=409, detail="Email already exists")
     except Exception:
         await db.rollback()
         raise
 
     return user
-
-
-
-
-
