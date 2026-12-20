@@ -1,37 +1,25 @@
 
-import os
-
 import pytest_asyncio
-from dotenv import load_dotenv
 from sqlalchemy.ext.asyncio import (
     create_async_engine,
     async_sessionmaker,
     AsyncSession,
 )
+from sqlalchemy.pool import StaticPool
 
 from app.db.base import Base
 from app.models.user import User
 
 
-load_dotenv()
-
-TEST_DATABASE_URL = (
-    f"mysql+asyncmy://{os.getenv('DB_USER')}:"
-    f"{os.getenv('DB_PASSWORD')}@"
-    f"{os.getenv('DB_HOST')}:"
-    f"{os.getenv('DB_PORT')}/"
-    "streaming_test_db"
-)
-
-if not TEST_DATABASE_URL.endswith("/streaming_test_db"):
-    raise RuntimeError(
-        "Tests must use the streaming_test_db database."
-    )
-
+TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 
 @pytest_asyncio.fixture
 async def db_session():
-    engine = create_async_engine(TEST_DATABASE_URL)
+    engine = create_async_engine(
+        TEST_DATABASE_URL,
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

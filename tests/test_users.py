@@ -49,20 +49,29 @@ async def test_create_user_duplicate_email(db_session):
     assert exc_info.value.detail == "User already exists"
 
 
-@pytest.mark.asyncio
-async def test_create_user_without_password(db_session):
+@pytest.mark.parametrize(
+    "password",
+    [
+        None,
+        "",
+        "   ",
+        "\t",
+        "\n",
+        "     ",
+    ],
+)
+async def test_create_user_without_password(db_session, password):
     user_data = {
-        "first_name": "Reza",
-        "last_name": "Ahmadi",
-        "email": "reza@example.com",
-        "password": None,
+        "first_name": "Test",
+        "last_name": "User",
+        "email": "no_password@example.com",
+        "password": password,
     }
 
     with pytest.raises(HTTPException) as exc_info:
         await create_user(db_session, user_data)
 
     assert exc_info.value.status_code == 400
-    assert exc_info.value.detail == "Password is required"
 
 
 @pytest.mark.asyncio

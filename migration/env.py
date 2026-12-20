@@ -1,3 +1,4 @@
+
 import asyncio
 from logging.config import fileConfig
 
@@ -20,7 +21,9 @@ config.set_main_option(
     "sqlalchemy.url",
     DATABASE_URL.replace("%", "%%")
 )
+
 target_metadata = Base.metadata
+
 
 def run_migrations_offline() -> None:
     context.configure(
@@ -40,9 +43,12 @@ def do_run_migrations(connection):
         connection=connection,
         target_metadata=target_metadata,
         compare_type=True,
+        render_as_batch=True,
     )
+
     with context.begin_transaction():
         context.run_migrations()
+
 
 async def run_migrations_online() -> None:
     connectable = async_engine_from_config(
@@ -61,30 +67,3 @@ if context.is_offline_mode():
     run_migrations_offline()
 else:
     asyncio.run(run_migrations_online())
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
